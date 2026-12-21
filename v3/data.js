@@ -24,6 +24,28 @@ export const categories = [
     label: '生活应用',
     projects: [
       {
+        name: 'WhoYouKnow · 你的人脉',
+        description: '整理个人联系人、分组与社交圈子',
+        url: 'https://github.com/01Petard/WhoYouKnow/',
+        icon: 'TF',
+        tags: [
+          '人脉管理',
+          '联系人整理',
+          '社交关系',
+        ],
+      },
+      {
+        name: 'KnockKnock · 叩叩',
+        description: '集即时通讯与社区交流于一体的社交平台',
+        url: 'https://github.com/KnockKnock-App',
+        icon: 'PV',
+        tags: [
+          '社交平台',
+          '即时通讯',
+          '社区交流',
+        ],
+      },
+      {
         name: 'Gallery Lens · E站替代客户端',
         description: '更便捷的图库搜索与浏览体验',
         url: 'https://e-gallery.bugstack.top/',
@@ -123,6 +145,28 @@ export const categories = [
     id: 'tools',
     label: '实用工具',
     projects: [
+      {
+        name: 'CodePrism',
+        description: '围绕 Git 变更开展 AI 代码评审与问题跟踪',
+        url: 'https://github.com/01Petard/CodePrism/',
+        icon: 'RT',
+        tags: [
+          '开发工具',
+          '代码评审',
+          'AI 辅助',
+        ],
+      },
+      {
+        name: 'Apple Music Uploader',
+        description: '导入本地音轨并查看 Apple Music 云端上传状态',
+        url: 'https://github.com/01Petard/Apple-Music-Uploader/',
+        icon: 'GL',
+        tags: [
+          'macOS 工具',
+          '音频导入',
+          'Apple Music',
+        ],
+      },
       {
         name: 'StatureAtlas · 身高体重对照表',
         description: '对照身高体重与BMI，识别身材状况',
