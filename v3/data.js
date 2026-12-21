@@ -37,7 +37,7 @@ export const categories = [
       {
         name: 'KnockKnock · 叩叩',
         description: '集即时通讯与社区交流于一体的社交平台',
-        url: 'https://github.com/KnockKnock-App',
+        url: 'https://knockknock-app.github.io/kk-homepage',
         icon: 'PV',
         tags: [
           '社交平台',
