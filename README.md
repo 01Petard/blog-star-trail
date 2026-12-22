@@ -25,7 +25,7 @@
 - **连接过去与现在**：博客、个人介绍与社交链接集中呈现，作为自己的网络名片。
 - **留一会儿看星空**：Canvas 星轨、彗星尾迹与黄昏渐变组成背景，可切换沉浸模式。
 - **给页面一点声音**：迷你播放器支持播放、暂停、进度和音量调节。
-- **回看历史版本**：1.0、2.0 与当前 3.0 三个页面共存，通过左上角常显按钮随时切换。
+- **回看历史版本**：1.0、2.0 与当前 3.1 三个页面共存，通过左上角常显按钮随时切换。
 
 | 体验     | 实现                                                |
 | -------- | --------------------------------------------------- |
@@ -44,7 +44,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-打开终端中显示的 Vite 地址，默认端口为 `5173`。访问 `/` 会自动跳转到最新版本（当前是 `/v3/`）；`/v1/`、`/v2/` 是历史版本，`/v3/` 是当前 3.0。
+打开终端中显示的 Vite 地址，默认端口为 `5173`。访问 `/` 会自动跳转到最新版本（当前是 `/v3/`）；`/v1/`、`/v2/` 是历史版本，`/v3/` 是当前 3.1。
 
 ```sh
 pnpm build    # 一条命令生成三个入口的 dist
@@ -54,13 +54,13 @@ pnpm lint     # 代码检查
 
 ## 多版本共存
 
-站点同时保留 1.0、2.0 与当前 3.0，左上角常显按钮可循环切换（3.0 → 1.0 → 2.0 → 3.0）。
+站点同时保留 1.0、2.0 与当前 3.1，左上角常显按钮可循环切换（3.1 → 1.0 → 2.0 → 3.1）。
 
 | 版本                 | 访问路径 | 源码目录 | 入口 HTML       |
 | -------------------- | -------- | -------- | --------------- |
 | 1.0 线性星轨         | `/v1/`   | [v1](v1) | `v1/index.html` |
 | 2.0 彩色星轨         | `/v2/`   | [v2](v2) | `v2/index.html` |
-| 3.0 星轨之下（当前） | `/v3/`   | [v3](v3) | `v3/index.html` |
+| 3.1 星轨之下（当前） | `/v3/`   | [v3](v3) | `v3/index.html` |
 
 三个版本各自运行在独立的 HTML 文档中。同名 DOM id、全局样式和 `window` 事件监听不会跨版本冲突。各版本目录包含自己的 HTML 入口、页面源码、图片和字体许可。三个版本共用 `shared/audio/` 中的背景音乐，并从 `shared/js/` 和 `shared/css/` 加载共享脚本和样式。根目录 `index.html` 只是一个跳转页，指向最新版本。完整的目录结构、文件来源、路径归属与逐文件变更范围见 [docs/VERSIONS.md](docs/VERSIONS.md)。
 
@@ -111,7 +111,25 @@ pnpm lint     # 代码检查
 
 更新内容后重新构建并替换 `dist`，或推送到已连接的部署分支。
 
-### 历史版本（3.0后已不再维护）
+### Docker Hub 部署（3.1）
+
+[01petard/blog-star-trail:3.1](https://hub.docker.com/r/01petard/blog-star-trail/tags) 为 Linux ARM64 镜像。Nginx 在容器内监听 80 端口。访问 [本地首页](http://localhost:8080/) 会跳转到精修版 `/v3/`，可通过左上角按钮切换至历史版本。
+
+```sh
+docker pull 01petard/blog-star-trail:3.1
+docker run -d --name blog-star-trail -p 8080:80 01petard/blog-star-trail:3.1
+```
+
+从仓库根目录构建并发布时，仅将 `dist/` 作为 [Dockerfile](Dockerfile) 的构建上下文。推送前请登录有写入权限的 Docker Hub 账号。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+docker buildx build --platform linux/arm64 --load -f Dockerfile -t 01petard/blog-star-trail:3.1 dist
+docker push 01petard/blog-star-trail:3.1
+```
+
+### 历史版本（自 3.0 起停止维护）
 
 两个旧版本已构建为静态站点镜像并发布到 Docker Hub。当前主站已把 1.0 / 2.0 内联为 `/v1/`、`/v2/` 页面，直接访问即可，无需单独启动容器；以下镜像仅作独立存档用途。
 
@@ -131,13 +149,6 @@ docker run -d --name blog-star-trail-2.0-remake -p 8080:80 01petard/blog-star-tr
 ```
 
 容器内使用 Nginx 提供静态页面，默认监听 `80`。两个版本不能同时占用宿主机的 `8080` 端口；如需并行运行，请修改其中一个的端口映射，例如 `-p 8081:80`。
-
-如需从源码重新打包，可使用仓库中的 Dockerfile：
-
-```sh
-docker build -f docker/Dockerfile.1.0-remake -t 01petard/blog-star-trail:1.0-remake output/dist-1.0-remake
-docker build -f docker/Dockerfile.2.0-remake -t 01petard/blog-star-trail:2.0-remake output/dist-2.0-remake
-```
 
 ## 常见问题
 
