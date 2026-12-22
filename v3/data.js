@@ -1,3 +1,9 @@
+/**
+ * [INPUT]: 使用项目链接、分类与个人主页文案。
+ * [OUTPUT]: 导出标题、项目分类、博客与社交链接。
+ * [POS]: App.vue 从此文件读取展示内容。
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 // 每次进入页面从老博客的短句中选择一条，换行保持原有排版
 export const heroTitles = [
   '热爱……',
@@ -340,20 +346,20 @@ export const socialLinks = [
     description: '开源代码与项目',
     link: 'https://github.com/01Petard/',
     image: '/v3/img/github.svg',
-    color: 'github'
+    color: 'github',
   },
   {
     title: 'Bilibili',
     description: '视频与日常',
     link: 'https://space.bilibili.com/12764212/',
     image: '/v3/img/bilibili.svg',
-    color: 'bilibili'
+    color: 'bilibili',
   },
   {
     title: '留言板',
     description: '交流想法与灵感',
     link: 'https://doc.bugstack.top/about.html',
     icon: 'i-lucide-mail',
-    color: 'message'
+    color: 'message',
   },
 ]

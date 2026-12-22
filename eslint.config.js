@@ -24,6 +24,7 @@ export default antfu({
   // `.eslintignore` is no longer supported in Flat config, use `ignores` instead
   ignores: [
     './fixtures',
+    './.playwright-cli/**',
     // 1.0 / 2.0 是历史版本快照，保持原始代码风格，不参与格式化与静态检查。
     './v1/**',
     './v2/**',

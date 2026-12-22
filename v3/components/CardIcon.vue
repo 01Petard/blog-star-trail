@@ -1,3 +1,9 @@
+<!--
+ * [INPUT]: 接收项目或博客的图标名。
+ * [OUTPUT]: 绘制对应的 SVG 图标。
+ * [POS]: 项目卡片和博客链接共用此组件。
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+-->
 <script setup>
 import { computed } from 'vue'
 
@@ -141,13 +147,7 @@ const mark = computed(() => marks[props.name] || marks.AW)
   height: 44px;
   border: 1px solid hsl(var(--mark-tone) / 0.36);
   border-radius: 12px;
-  background:
-    linear-gradient(
-      145deg,
-      hsl(var(--mark-tone) / 0.3),
-      hsl(var(--mark-tone) / 0.07) 75%
-    ),
-    #0b1730;
+  background: linear-gradient(145deg, hsl(var(--mark-tone) / 0.3), hsl(var(--mark-tone) / 0.07) 75%), #0b1730;
   color: var(--mark-ink);
   box-shadow:
     inset 0 1px 0 #e0edff0d,

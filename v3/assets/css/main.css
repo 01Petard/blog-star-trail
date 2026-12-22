@@ -1,7 +1,13 @@
+/*
+ * [INPUT]: 匹配 V3 页面、播放器和共享版本按钮。
+ * [OUTPUT]: 定义星空、项目目录与日落的响应式布局。
+ * [POS]: 仅 V3 入口加载。播放器内部布局由 MiniPlayer.vue 定义。
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 :root {
   color-scheme: dark;
-  --text: #f1f1ff;
-  --muted: #c1c1da;
+  --text: #f0f4ff;
+  --muted: #b5c1d8;
   --faint: #b0b4d1;
   --accent: #c2c2ff;
   --line: #a6a9e428;
@@ -615,7 +621,7 @@ h2 > button:hover {
 }
 .reunion {
   /* 按底图的显示尺寸预留人物区域，避免最后一排链接覆盖头部。 */
-  height: max(300px, calc(clamp(640px, 65vw, 1000px) * 0.36), 15vw);
+  height: max(340px, min(52svh, 600px), 20vw);
   position: relative;
 }
 .footer-signature {
@@ -852,19 +858,30 @@ h2 > button:hover {
   gap: 32px;
 }
 .about-avatar {
-  flex: 0 0 100px;
+  flex: 0 0 128px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 2px #bcdcff40,
+    0 0 36px #91baff24;
   border-radius: 50%;
 }
 .about-avatar img {
   display: block;
-  width: 100px;
-  height: 100px;
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   object-fit: cover;
 }
 @media (max-width: 767px) {
+  .about {
+    position: relative;
+  }
   .about-avatar {
-    display: none;
+    position: absolute;
+    right: 0;
+    top: 18px;
+    width: 52px;
   }
 }
 .about-copy {
@@ -1018,12 +1035,13 @@ html.is-sky-immersive {
   background: #28c840;
 }
 .hero-copy h1 {
-  font-size: clamp(24px, 2.6vw, 36px);
+  font-size: clamp(24px, 2.9vw, 42px);
 }
 .opening-quote {
   position: absolute;
   right: 0;
-  bottom: 128px;
+  bottom: 115px;
+  opacity: 0.78;
   width: clamp(200px, 22vw, 320px);
   height: auto;
   transform: rotate(-6deg);
@@ -1127,7 +1145,7 @@ html.is-sky-immersive {
 }
 @media (max-width: 600px) {
   .hero-copy {
-    bottom: 174px;
+    bottom: max(130px, calc(env(safe-area-inset-bottom) + 106px));
     max-width: 100%;
   }
   .hero-copy h1 {
@@ -1233,7 +1251,7 @@ body::-webkit-scrollbar {
   overflow-wrap: anywhere;
 }
 .project-showcase + .project-showcase {
-  margin-top: 32px;
+  margin-top: 40px;
 }
 .showcase-title {
   margin-bottom: 14px;
@@ -1277,8 +1295,8 @@ body::-webkit-scrollbar {
 .project-card p {
   min-width: 0;
   margin-top: 4px;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.65;
   overflow-wrap: anywhere;
   color: #c3cee5;
 }
@@ -1302,8 +1320,8 @@ body::-webkit-scrollbar {
   font-size: 11px;
   line-height: 1.5;
   white-space: nowrap;
-  background: #b7d2ff15;
-  color: #d1dcf2;
+  background: #b7d2ff0e;
+  color: #b5c5df;
 }
 .blogs-section,
 .find-section {
@@ -1357,20 +1375,45 @@ body::-webkit-scrollbar {
   box-shadow: inset 0 1px 5px #ffffff1a;
 }
 :is(.project-card, .social-grid > a).liquid-glass {
-  border-color: transparent;
-  box-shadow: 0 16px 38px #0108183d;
+  border-color: #ffffff17;
+  background: #11234299;
+  box-shadow: 0 6px 18px #0108181a;
+  backdrop-filter: blur(6px);
+  transition:
+    transform 240ms,
+    border-color 240ms,
+    background-color 240ms;
 }
-:is(.project-card, .social-grid > a).liquid-glass::before {
-  background: linear-gradient(135deg, #ffffff1a, transparent 24%, transparent 73%, #ffffff0d);
-}
+:is(.project-card, .social-grid > a).liquid-glass::before,
 :is(.project-card, .social-grid > a).liquid-glass::after {
   content: none;
+}
+.project-footer::after {
+  content: '↗';
+  color: #badcff;
+  opacity: 0;
+  transition: opacity 160ms;
+}
+.project-card:is(:hover, :focus-visible) .project-footer::after {
+  opacity: 1;
+}
+@media (hover: hover) {
+  :is(.project-card, .social-grid > a).liquid-glass:hover {
+    border-color: #9ccbff55;
+    background: #19345add;
+    transform: translateY(-3px);
+  }
 }
 .liquid-glass:focus-visible {
   outline: 2px solid #b9d9ff;
   outline-offset: 4px;
 }
-@media (max-width: 850px) {
+@media (min-width: 1101px) {
+  .showcase-grid.three-columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1100px) {
   .showcase-grid,
   .blog-grid,
   .social-grid {
@@ -1389,5 +1432,99 @@ body::-webkit-scrollbar {
   }
   .blog-grid > a {
     min-height: 63px;
+  }
+}
+
+.about-copy p:first-child {
+  color: var(--text);
+  font-size: clamp(18px, 1.6vw, 24px);
+  font-weight: 600;
+}
+.about-copy p[lang='en'] {
+  color: #9baecb;
+  font-style: italic;
+  max-width: 64ch;
+}
+.showcase-title small {
+  margin-left: 8px;
+  color: #91a8c9;
+  font:
+    12px ui-monospace,
+    monospace;
+}
+.immersive-toggle {
+  width: 44px;
+  padding: 0;
+  justify-content: center;
+}
+body #version-switcher .st-switcher {
+  padding: 6px 10px;
+  gap: 6px;
+}
+body #version-switcher .st-badge {
+  background: transparent;
+  padding: 0;
+  min-width: 0;
+}
+body #version-switcher .st-switcher:not(:hover, :focus-visible) .st-copy {
+  display: none;
+}
+body #version-switcher .st-switcher:not(:hover, :focus-visible)::after {
+  content: '⇄';
+  font-size: 16px;
+}
+@media (max-width: 640px) {
+  body #version-switcher {
+    top: max(16px, env(safe-area-inset-top));
+    left: 16px;
+  }
+  .immersive-toggle {
+    top: max(16px, env(safe-area-inset-top));
+    right: 16px;
+  }
+}
+@media (max-width: 600px) {
+  body:has(.music-block:not(.is-compact, .is-hidden)) .hero-copy {
+    bottom: max(226px, calc(env(safe-area-inset-bottom) + 202px));
+  }
+  body:has(.music-block:not(.is-compact, .is-hidden)) .opening-quote {
+    bottom: max(360px, 46svh);
+  }
+}
+@media (min-width: 601px) and (max-width: 850px) {
+  .explore-link {
+    left: 30%;
+  }
+}
+@media (min-width: 601px) {
+  body:has(.music-block:not(.is-compact, .is-hidden)) .opening-quote {
+    bottom: 202px;
+  }
+}
+
+@media (max-width: 740px) {
+  body:has(.music-block:not(.is-compact, .is-hidden)) .explore-link {
+    visibility: hidden;
+  }
+}
+@media (min-width: 601px) and (max-width: 740px) {
+  body:has(.music-block:not(.is-compact, .is-hidden)) .hero-copy {
+    bottom: 196px;
+  }
+}
+@media (max-height: 500px) {
+  .opening-quote {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  .music-block.is-near-footer {
+    top: max(16px, env(safe-area-inset-top));
+    bottom: auto;
+    left: auto;
+    right: 16px;
+  }
+  .music-block.is-near-footer:not(.is-compact) {
+    top: calc(max(16px, env(safe-area-inset-top)) + 52px);
   }
 }

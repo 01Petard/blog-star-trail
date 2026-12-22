@@ -1,11 +1,10 @@
 <!--
 [INPUT]: 使用星轨组件、播放器与共享背景音乐。
-[OUTPUT]: 渲染星轨之下页面。
+[OUTPUT]: 渲染星轨首页、个人介绍与分类项目目录。
 [POS]: 由 v3/main.js 挂载的根组件。
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 -->
 <script setup>
-import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { cardColors } from '@v3/card-colors'
 import CardIcon from '@v3/components/CardIcon.vue'
 import MiniPlayer from '@v3/components/MiniPlayer.vue'
@@ -13,6 +12,7 @@ import ProjectCard from '@v3/components/ProjectCard.vue'
 import StarTrails from '@v3/components/StarTrails.vue'
 import { siteConfig } from '@v3/config'
 import { blogs, categories, heroTitles, socialLinks } from '@v3/data'
+import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 
 const reducedMotion = ref(false)
 const scrolled = ref(false)
@@ -164,7 +164,7 @@ onUnmounted(() => {
       <StarTrails :show-comet="siteConfig.effects.comet" :paused="reducedMotion" :immersive="immersive" />
       <div v-show="!immersive" class="hero-shade" aria-hidden="true" />
       <button ref="immersiveButton" type="button" class="immersive-toggle" :aria-pressed="immersive" :aria-label="immersive ? '退出全屏' : '进入全屏'" :title="immersive ? '退出（Esc）' : '全屏'" :disabled="fullscreenPending" @click="toggleImmersive" @focus="revealImmersiveControls" @blur="revealImmersiveControls">
-        <i :class="immersive ? 'i-lucide-minimize' : 'i-lucide-maximize'" aria-hidden="true" /><span>{{ immersive ? '退出' : '全屏' }}</span>
+        <i :class="immersive ? 'i-lucide-minimize' : 'i-lucide-maximize'" aria-hidden="true" />
       </button>
       <div v-show="!immersive" :inert="immersive" class="hero-inner content-container">
         <div class="hero-copy">
@@ -191,7 +191,8 @@ onUnmounted(() => {
             </div>
             <div class="about-body">
               <div class="about-copy">
-                <p>嗨，你好，我是小黄同学。热爱编程、数码、游戏。</p>
+                <p>嗨，我是小黄同学。</p>
+                <p>热爱编程、数码和游戏。</p>
                 <p>热爱软件工程和 IT 互联网事业，希望能成为一名优秀的开发者。</p>
                 <p>我们正在让这个世界变得更加美好，通过代码的重复使用和延展构建完美体系。</p>
                 <p lang="en">
@@ -199,7 +200,7 @@ onUnmounted(() => {
                 </p>
               </div>
               <a class="about-avatar" href="https://github.com/01Petard/" target="_blank" rel="noopener noreferrer" aria-label="访问小黄同学的 GitHub">
-                <img :src="siteConfig.profile.avatars[siteConfig.profile.avatar]" alt="小黄同学的头像" width="100" height="100" loading="lazy" decoding="async">
+                <img :src="siteConfig.profile.avatars[siteConfig.profile.avatar]" alt="小黄同学的头像" width="128" height="128" loading="lazy" decoding="async">
               </a>
             </div>
           </section>
@@ -211,9 +212,9 @@ onUnmounted(() => {
             </div>
             <section v-for="showcase in categories" :key="showcase.id" class="project-showcase" :aria-labelledby="`showcase-${showcase.id}`">
               <h3 :id="`showcase-${showcase.id}`" class="showcase-title">
-                {{ showcase.label }}
+                {{ showcase.label }} <small>{{ String(showcase.projects.length).padStart(2, '0') }}</small>
               </h3>
-              <div class="showcase-grid">
+              <div class="showcase-grid" :class="{ 'three-columns': showcase.projects.length === 6 }">
                 <ProjectCard v-for="project in showcase.projects" :key="project.url" :project="project" />
               </div>
             </section>

@@ -1,3 +1,9 @@
+<!--
+[INPUT]: 接收曲目、滚动位置与沉浸状态。
+[OUTPUT]: 提供可拖动的播放条和可展开的音频控制面板。
+[POS]: App.vue 挂载此组件。组件维护音频与面板状态。
+[PROTOCOL]: Update this header on change, then check AGENTS.md
+-->
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
@@ -9,6 +15,9 @@ const props = defineProps({
   raised: { type: Boolean, default: false },
   suppressed: { type: Boolean, default: false },
 })
+const expanded = ref(false)
+const needsPlay = ref(false)
+watch(expanded, handleResize, { flush: 'post' })
 const visible = ref(true)
 const playerRef = ref(null)
 const pinned = ref(false)
@@ -176,7 +185,7 @@ async function startAutoplay() {
         await audio.play()
       }
       catch {
-        error.value = '点击播放，开启背景音乐。'
+        needsPlay.value = true
       }
     }
     else {
@@ -349,27 +358,30 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="playerRef" :inert="!visible || suppressed" :aria-hidden="!visible || suppressed" class="music-block" :class="{ 'is-docked': docked, 'is-near-footer': raised, 'is-dragging': dragging, 'is-hidden': !visible || suppressed }" :style="playerPosition" @pointerenter="holdPlayer" @pointerleave="releasePlayer" @focusin="holdPlayer" @focusout="releasePlayer" @pointerdown="startDrag" @pointermove="moveDrag" @pointerup="endDrag" @pointercancel="endDrag" @lostpointercapture="endDrag">
+  <div ref="playerRef" :inert="!visible || suppressed" :aria-hidden="!visible || suppressed" class="music-block" :class="{ 'is-compact': !expanded, 'is-docked': docked, 'is-near-footer': raised, 'is-dragging': dragging, 'is-hidden': !visible || suppressed }" :style="playerPosition" @pointerenter="holdPlayer" @pointerleave="releasePlayer" @focusin="holdPlayer" @focusout="releasePlayer" @pointerdown="startDrag" @pointermove="moveDrag" @pointerup="endDrag" @pointercancel="endDrag" @lostpointercapture="endDrag">
     <div class="music-player liquid-glass" role="group" aria-label="背景音乐播放器">
       <img class="album-art" :src="currentTrack.cover || '/v3/img/music_cover.jpg'" alt="" width="32" height="32" draggable="false">
       <div class="track-name">
-        <strong>{{ currentTrack.title }}</strong><span>{{ muted && isPlaying ? '静音播放' : currentTrack.artist || 'RADWIMPS' }}</span>
+        <strong>{{ currentTrack.title }}</strong><span>{{ muted && isPlaying ? '静音播放' : needsPlay ? '点击播放' : currentTrack.artist || 'RADWIMPS' }}</span>
       </div>
       <div class="transport">
-        <button class="restart-button" :disabled="!canSeek" aria-label="从头重播" @click="restart">
+        <button v-show="expanded" class="restart-button" :disabled="!canSeek" aria-label="从头重播" @click="restart">
           <i class="i-lucide-rotate-ccw" aria-hidden="true" />
         </button>
         <button class="play-button" :disabled="pending" :aria-pressed="isPlaying" :aria-label="`${isPlaying ? '暂停' : '播放'}${currentTrack.title}`" @click="togglePlay">
           <i :class="pending ? 'i-lucide-loader-circle' : isPlaying ? 'i-lucide-pause' : 'i-lucide-play'" aria-hidden="true" />
         </button>
-        <button class="pin-button" :class="{ 'is-pinned': pinned }" :aria-pressed="pinned" :aria-label="pinned ? '恢复自动隐藏' : '固定显示播放器'" :title="pinned ? '恢复自动隐藏' : '固定显示播放器'" @click="togglePinned">
+        <button v-show="expanded" class="pin-button" :class="{ 'is-pinned': pinned }" :aria-pressed="pinned" :aria-label="pinned ? '恢复自动隐藏' : '固定显示播放器'" :title="pinned ? '恢复自动隐藏' : '固定显示播放器'" @click="togglePinned">
           <i :class="pinned ? 'i-lucide-pin-off' : 'i-lucide-pin'" aria-hidden="true" />
         </button>
+        <button class="expand-button" :aria-expanded="expanded" :aria-label="expanded ? '收起播放器' : '展开播放器'" @click="expanded = !expanded">
+          <i :class="expanded ? 'i-lucide-chevron-down' : 'i-lucide-chevron-up'" aria-hidden="true" />
+        </button>
       </div>
-      <div class="track-progress">
+      <div v-show="expanded" class="track-progress">
         <input type="range" min="0" max="100" step="0.1" :value="progress" :disabled="!canSeek" aria-label="播放进度" :aria-valuetext="timeLabel" @input="seek"><span>{{ timeLabel }}</span>
       </div>
-      <div class="player-options">
+      <div v-show="expanded" class="player-options">
         <button type="button" class="playback-mode" :aria-label="`播放模式，当前${playbackMode.label}，切换为${nextMode.label}`" :title="`点击切换为${nextMode.label}`" @click="cyclePlaybackMode">
           <i :class="playbackMode.icon" aria-hidden="true" /><span>播放模式</span><strong aria-live="polite">{{ playbackMode.label }}</strong>
         </button>
@@ -377,7 +389,7 @@ onUnmounted(() => {
           <i class="i-lucide-eye-off" aria-hidden="true" /><span>隐藏</span>
         </button>
       </div>
-      <div class="volume-control">
+      <div v-show="expanded" class="volume-control">
         <button :aria-pressed="muted" :aria-label="muted ? '取消静音' : '静音'" @click="toggleMute">
           <i :class="muted ? 'i-lucide-volume-x' : 'i-lucide-volume-2'" aria-hidden="true" />
         </button><input :value="volume" type="range" min="0" max="1" step="0.01" aria-label="音量" @input="updateVolume">
@@ -386,7 +398,7 @@ onUnmounted(() => {
     <p v-if="error" class="music-error" role="status">
       {{ error }}
     </p>
-    <audio ref="audioRef" :src="currentTrack.src" preload="metadata" autoplay :loop="playbackMode.id === 'single'" @ended="handleEnded" @loadedmetadata="syncTime" @canplay="startAutoplay" @durationchange="syncTime" @timeupdate="syncTime" @play="isPlaying = true" @pause="isPlaying = false" @error="error = '音乐文件未能加载，请点击播放重试。'" />
+    <audio ref="audioRef" :src="currentTrack.src" preload="metadata" autoplay :loop="playbackMode.id === 'single'" @ended="handleEnded" @loadedmetadata="syncTime" @canplay="startAutoplay" @durationchange="syncTime" @timeupdate="syncTime" @play="isPlaying = true; needsPlay = false" @pause="isPlaying = false" @error="error = '音乐文件未能加载，请点击播放重试。'" />
   </div>
 </template>
 
@@ -415,7 +427,7 @@ onUnmounted(() => {
 }
 .music-block .music-player {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) 104px;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 8px;
   row-gap: 8px;
@@ -553,7 +565,7 @@ onUnmounted(() => {
 }
 @media (max-width: 600px) {
   .music-block {
-    width: calc(100vw - 112px);
+    width: min(340px, calc(100vw - 36px));
   }
   .music-player .track-progress span {
     display: none;
@@ -573,6 +585,21 @@ onUnmounted(() => {
   }
   .music-player .volume-control {
     grid-row: 2;
+  }
+}
+.music-block.is-compact {
+  width: min(238px, calc(100vw - 112px));
+}
+.music-block.is-compact .music-player {
+  padding: 8px 10px;
+}
+.music-player .transport .expand-button {
+  width: 32px;
+  font-size: 17px;
+}
+@media (max-width: 600px) {
+  .music-block.is-compact .music-player {
+    padding: 6px 8px;
   }
 }
 </style>

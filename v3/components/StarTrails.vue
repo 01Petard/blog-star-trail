@@ -1,6 +1,12 @@
+<!--
+ * [INPUT]: 接收彗星、暂停和沉浸状态。
+ * [OUTPUT]: 在画布上渲染星轨。
+ * [POS]: 连接首页与 sky 特效引擎。
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+-->
 <script setup>
-import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { createSkyEffects } from '@v3/effects/sky'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 
 const props = defineProps({
   showComet: { type: Boolean, default: true },
