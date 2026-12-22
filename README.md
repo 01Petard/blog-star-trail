@@ -113,20 +113,22 @@ pnpm lint     # 代码检查
 
 ### Docker Hub 部署（3.1）
 
-[01petard/blog-star-trail:3.1](https://hub.docker.com/r/01petard/blog-star-trail/tags) 为 Linux ARM64 镜像。Nginx 在容器内监听 80 端口。访问 [本地首页](http://localhost:8080/) 会跳转到精修版 `/v3/`，可通过左上角按钮切换至历史版本。
+[01petard/blog-star-trail:3.1](https://hub.docker.com/r/01petard/blog-star-trail/tags) 同时支持 `linux/amd64` 和 `linux/arm64`。Docker 拉取时会自动选择与主机匹配的镜像。Nginx 在容器内监听 80 端口。访问 [本地首页](http://localhost:8080/) 会跳转到精修版 `/v3/`，可通过左上角按钮切换至历史版本。
 
 ```sh
 docker pull 01petard/blog-star-trail:3.1
 docker run -d --name blog-star-trail -p 8080:80 01petard/blog-star-trail:3.1
 ```
 
-从仓库根目录构建并发布时，仅将 `dist/` 作为 [Dockerfile](Dockerfile) 的构建上下文。推送前请登录有写入权限的 Docker Hub 账号。
+从仓库根目录构建并发布时，仅将 `dist/` 作为 [Dockerfile](Dockerfile) 的构建上下文。使用支持多平台构建的 Buildx 构建器，并登录有写入权限的 Docker Hub 账号。以下命令指定 Nginx 官方多架构索引，避免复用本地单架构基础镜像。
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm build
-docker buildx build --platform linux/arm64 --load -f Dockerfile -t 01petard/blog-star-trail:3.1 dist
-docker push 01petard/blog-star-trail:3.1
+docker buildx build --platform linux/amd64,linux/arm64 \
+  --build-context nginx:alpine=docker-image://docker.io/library/nginx@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8 \
+  -f Dockerfile -t 01petard/blog-star-trail:3.1 --push dist
+docker buildx imagetools inspect 01petard/blog-star-trail:3.1
 ```
 
 ### 历史版本（自 3.0 起停止维护）
