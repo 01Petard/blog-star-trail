@@ -33,7 +33,7 @@ export const categories = [
         name: 'WhoYouKnow · 你的人脉',
         description: '整理个人联系人、分组与社交圈子',
         url: 'https://github.com/01Petard/WhoYouKnow/',
-        icon: 'TF',
+        icon: 'WY',
         tags: [
           '人脉管理',
           '联系人整理',
@@ -44,7 +44,7 @@ export const categories = [
         name: 'KnockKnock · 叩叩',
         description: '集即时通讯与社区交流于一体的社交平台',
         url: 'https://knockknock-app.github.io/kk-homepage',
-        icon: 'PV',
+        icon: 'KK',
         tags: [
           '社交平台',
           '即时通讯',
@@ -155,7 +155,7 @@ export const categories = [
         name: 'CodePrism',
         description: '围绕 Git 变更开展 AI 代码评审与问题跟踪',
         url: 'https://github.com/01Petard/CodePrism/',
-        icon: 'RT',
+        icon: 'CP',
         tags: [
           '开发工具',
           '代码评审',
@@ -166,7 +166,7 @@ export const categories = [
         name: 'Apple Music Uploader',
         description: '导入本地音轨并查看 Apple Music 云端上传状态',
         url: 'https://github.com/01Petard/Apple-Music-Uploader/',
-        icon: 'GL',
+        icon: 'MU',
         tags: [
           'macOS 工具',
           '音频导入',

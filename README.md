@@ -16,7 +16,7 @@
     <a href="#换成你的主页">个性化</a> ·
     <a href="#部署">部署</a>
   </p>
-  <p><a href="https://www.bugstack.top/">在线访问</a> · <a href="https://github.com/01Petard/star-trail">GitHub</a></p>
+  <p><a href="https://www.bugstack.top/">在线访问</a> · <a href="https://github.com/01Petard/blog-star-trail">GitHub</a></p>
 </div>
 
 ## 你可以用它做什么
@@ -159,4 +159,4 @@ docker buildx imagetools inspect 01petard/blog-star-trail:3.1
 
 页面设计参考 [哞菇 / Nekotora · fLaG.Moe](https://flag.moe/)。背景音乐《夢燈籠》来自 RADWIMPS，黄昏插画与《你的名字》相关；代码与第三方音乐、图片的使用权限应分别确认。字体许可见 [MaShanZheng-OFL.txt](v3/assets/MaShanZheng-OFL.txt)。
 
-欢迎通过 [Issues](https://github.com/01Petard/star-trail/issues) 反馈问题，附上浏览器、设备尺寸和复现步骤。当前仓库未提供项目级 `LICENSE` 文件。
+欢迎通过 [Issues](https://github.com/01Petard/blog-star-trail/issues) 反馈问题，附上浏览器、设备尺寸和复现步骤。当前仓库未提供项目级 `LICENSE` 文件。

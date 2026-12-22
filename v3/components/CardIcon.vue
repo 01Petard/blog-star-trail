@@ -13,6 +13,26 @@ const props = defineProps({
 
 // 项目与博客共用 32px 几何网格，色彩同时用于轮廓、细节与底座。
 const marks = {
+  WY: {
+    outline: 'M20 9a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM8 26v-2a8 8 0 0 1 16 0v2Z',
+    detail: 'M8 10a3 3 0 1 0 0 6M24 10a3 3 0 1 1 0 6',
+    accent: 'M3 25v-1a6 6 0 0 1 5-6q-3 3-3 7ZM29 25v-1a6 6 0 0 0-5-6q3 3 3 7Z',
+  },
+  KK: {
+    outline: 'M8 5h12a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-8l-6 5v-5a4 4 0 0 1-2-4V9a4 4 0 0 1 4-4Z',
+    detail: 'M28 12v8a4 4 0 0 1-3 4v4l-5-4h-7',
+    accent: 'M8 11h2.5v2.5H8ZM13 11h2.5v2.5H13ZM18 11h2.5v2.5H18Z',
+  },
+  CP: {
+    outline: 'M14 24H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h16a3 3 0 0 1 3 3v6M12 11l-4 4 4 4m5-8 4 4-4 4',
+    detail: 'M4 8.5h22',
+    accent: 'm17 24 2-2 3 3 6-7 2 2-8 9Z',
+  },
+  MU: {
+    outline: 'M11 23V8l12-3v10M11 12l12-3M11 23a4 3.5 0 1 1-8 0 4 3.5 0 1 1 8 0Z',
+    detail: 'M16 25v2h13v-2',
+    accent: 'M21.5 24v-5l-3 3-1.5-1.5 5.5-5.5 5.5 5.5-1.5 1.5-3-3v5Z',
+  },
   GL: {
     outline: 'M9 6H5v21h21v-4M10 5h17v17H10Z',
     detail: 'm13 18 4-5 4 3 3-4',
