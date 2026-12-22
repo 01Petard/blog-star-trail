@@ -1,5 +1,5 @@
 /*
- * [INPUT]: 匹配 V3 页面、播放器和共享版本按钮。
+ * [INPUT]: 匹配 V3 页面和播放器。
  * [OUTPUT]: 定义星空、项目目录与日落的响应式布局。
  * [POS]: 仅 V3 入口加载。播放器内部布局由 MiniPlayer.vue 定义。
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
@@ -1457,27 +1457,7 @@ body::-webkit-scrollbar {
   padding: 0;
   justify-content: center;
 }
-body #version-switcher .st-switcher {
-  padding: 6px 10px;
-  gap: 6px;
-}
-body #version-switcher .st-badge {
-  background: transparent;
-  padding: 0;
-  min-width: 0;
-}
-body #version-switcher .st-switcher:not(:hover, :focus-visible) .st-copy {
-  display: none;
-}
-body #version-switcher .st-switcher:not(:hover, :focus-visible)::after {
-  content: '⇄';
-  font-size: 16px;
-}
 @media (max-width: 640px) {
-  body #version-switcher {
-    top: max(16px, env(safe-area-inset-top));
-    left: 16px;
-  }
   .immersive-toggle {
     top: max(16px, env(safe-area-inset-top));
     right: 16px;
@@ -1525,6 +1505,11 @@ body #version-switcher .st-switcher:not(:hover, :focus-visible)::after {
     right: 16px;
   }
   .music-block.is-near-footer:not(.is-compact) {
+    top: calc(max(16px, env(safe-area-inset-top)) + 52px);
+  }
+}
+@media (max-width: 410px) {
+  .music-block.is-near-footer.is-compact {
     top: calc(max(16px, env(safe-area-inset-top)) + 52px);
   }
 }

@@ -54,7 +54,7 @@ pnpm lint     # 代码检查
 
 ## 多版本共存
 
-站点同时保留 1.0、2.0 与当前 3.1，左上角常显按钮可循环切换（3.1 → 1.0 → 2.0 → 3.1）。
+站点同时保留多个版本，左上角常显按钮可循环切换。
 
 | 版本                 | 访问路径 | 源码目录 | 入口 HTML       |
 | -------------------- | -------- | -------- | --------------- |
@@ -113,28 +113,28 @@ pnpm lint     # 代码检查
 
 ### Docker Hub 版本与预览
 
-[Docker Hub 上的三个版本](https://hub.docker.com/r/01petard/blog-star-trail/tags) 均持续维护，支持 `linux/amd64` 和 `linux/arm64`。Docker 自动选择与主机匹配的镜像。
+[Docker Hub 上的每个版本](https://hub.docker.com/r/01petard/blog-star-trail/tags) 均持续维护，支持 `linux/amd64` 和 `linux/arm64`。Docker 自动选择与主机匹配的镜像。
 
 | 版本        | 镜像标签     | 启动后访问                         | 预览                                                                                                                   |
 | ----------- | ------------ | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | V1 线性星轨 | `1.0-remake` | [独立版](http://localhost:8081/)   | <img src="https://cdn.jsdelivr.net/gh/01Petard/imageURL@main/img/202611041400541.png" alt="V1 线性星轨" width="280" /> |
 | V2 彩色星轨 | `2.0-remake` | [独立版](http://localhost:8082/)   | <img src="https://cdn.jsdelivr.net/gh/01Petard/imageURL@main/img/202611041400213.png" alt="V2 彩色星轨" width="280" /> |
-| V3 星轨之下 | `3.1`        | [当前主站](http://localhost:8080/) | <img src="docs/v3-preview.jpg" alt="V3 星轨之下" width="280" />                                                        |
+| V3 星轨之下 | `3.1`        | [当前主站](http://localhost:8080/) | <img src="https://cdn.jsdelivr.net/gh/01Petard/imageURL@main/img/202612221555997.png" alt="V3 星轨之下" width="280" /> |
 
 只需浏览三个页面时，启动 V3 即可。根路径自动跳转到 `/v3/`，左上角按钮可切换到 `/v1/` 和 `/v2/`。如需独立部署 V1 或 V2，使用对应的 `remake` 镜像。三个容器内的 Nginx 均监听 80 端口，以下命令使用不同的宿主机端口，可并行运行。
 
 ```sh
-# V3 主站
-docker run -d --pull=always --name blog-star-trail -p 8080:80 01petard/blog-star-trail:3.1
-
-# V1 独立版
+# V1
 docker run -d --pull=always --name blog-star-trail-1.0-remake -p 8081:80 01petard/blog-star-trail:1.0-remake
 
-# V2 独立版
+# V2
 docker run -d --pull=always --name blog-star-trail-2.0-remake -p 8082:80 01petard/blog-star-trail:2.0-remake
+
+# V3
+docker run -d --pull=always --name blog-star-trail -p 8080:80 01petard/blog-star-trail:3.1
 ```
 
-### 构建并发布 V3 主站
+### 构建并发布 V3
 
 从仓库根目录构建并发布时，仅将 `dist/` 作为 [Dockerfile](Dockerfile) 的构建上下文。使用支持多平台构建的 Buildx 构建器，并登录有写入权限的 Docker Hub 账号。以下命令指定 Nginx 官方多架构索引，避免复用本地单架构基础镜像。
 
