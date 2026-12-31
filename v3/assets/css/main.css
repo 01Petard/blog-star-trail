@@ -1408,9 +1408,18 @@ body::-webkit-scrollbar {
   outline: 2px solid #b9d9ff;
   outline-offset: 4px;
 }
-@media (min-width: 1101px) {
-  .showcase-grid.three-columns {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+@media (width > 1100px) {
+  .showcase-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .showcase-grid > .project-card {
+    grid-column: span var(--project-span);
+  }
+}
+@media (600px < width <= 1100px) {
+  /* 双列下奇数个项目由首张占满一行，末行保持成对。 */
+  .showcase-grid > .project-card:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
   }
 }
 @media (max-width: 1100px) {

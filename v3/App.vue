@@ -31,6 +31,14 @@ let immersiveControlsTimer = 0
 let nativeImmersive = false
 let previousScrollY = 0
 
+// 先按每行最多四张确定行数，再把余下的卡片逐张分给前几行。
+function projectSpan(count, index) {
+  const rows = Math.ceil(count / 4)
+  const columns = Math.floor(count / rows)
+  const leadingCards = (count % rows) * (columns + 1)
+  return 12 / (index < leadingCards ? columns + 1 : columns)
+}
+
 function revealImmersiveControls() {
   window.clearTimeout(immersiveControlsTimer)
   immersiveControlsVisible.value = true
@@ -214,8 +222,11 @@ onUnmounted(() => {
               <h3 :id="`showcase-${showcase.id}`" class="showcase-title">
                 {{ showcase.label }} <small>{{ String(showcase.projects.length).padStart(2, '0') }}</small>
               </h3>
-              <div class="showcase-grid" :class="{ 'three-columns': showcase.projects.length === 6 }">
-                <ProjectCard v-for="project in showcase.projects" :key="project.url" :project="project" />
+              <div class="showcase-grid">
+                <ProjectCard
+                  v-for="(project, index) in showcase.projects" :key="project.url" :project="project"
+                  :style="{ '--project-span': projectSpan(showcase.projects.length, index) }"
+                />
               </div>
             </section>
           </section>
