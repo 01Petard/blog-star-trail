@@ -1,26 +1,10 @@
 /**
  * [INPUT]: 使用项目链接、分类与个人主页文案。
- * [OUTPUT]: 导出标题、项目分类、博客与社交链接。
+ * [OUTPUT]: 导出标题、精选及分类项目、博客与社交链接。
  * [POS]: App.vue 从此文件读取展示内容。
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
-// 每次进入页面从老博客的短句中选择一条，换行保持原有排版
-export const heroTitles = [
-  '热爱……',
-  '敬畏之心！',
-  '赞美之心！',
-  '我很好奇！',
-  '你好，请多指教',
-  '*舒缓的现代音乐*',
-  '希望能成为有趣的人',
-  '相信美好的事情即将发生',
-  '平凡的日常正奇迹的发生着',
-  '你所热爱的\n就是你的生活',
-  '给时光以生命\n给岁月以文明',
-  '路虽远行则将至\n事虽难做则必成',
-  '一望无际的迷雾中\n有人在寻找光明',
-  '当你在凝视着网页的时候\n网页也正在凝视着你',
-]
+export const heroTitle = '你所热爱的\n就是你的生活'
 
 // 每个项目统一使用 3 个标签，顺序为：形态/领域 → 核心功能 → 技术/主题。
 // 分类和组内项目均按数组顺序展示，新增项目直接放入对应的 projects 数组。
@@ -332,6 +316,21 @@ export const categories = [
   },
 ]
 
+// 首页只缩短展示文案，链接与标签沿用完整目录。
+const highlights = [
+  ['WY', '整理个人联系人'],
+  ['KK', '即时通讯与社区'],
+  ['GL', '图库搜索与浏览'],
+  ['TF', '记录身体变化'],
+  ['CP', 'AI 代码评审'],
+  ['RT', '回放开发旅程'],
+]
+const projects = categories.flatMap(category => category.projects)
+export const featuredProjects = highlights.map(([icon, description]) => {
+  const project = projects.find(item => item.icon === icon)
+  return { ...project, name: project.name.split(' · ')[0], description }
+})
+
 // 博客入口按数组顺序展示，新增博客直接追加。
 export const blogs = [
   {
@@ -370,7 +369,7 @@ export const socialLinks = [
     title: '留言板',
     description: '交流想法与灵感',
     link: 'https://doc.bugstack.top/about.html',
-    icon: 'i-lucide-mail',
+    icon: 'i-lucide-message-square-more',
     color: 'message',
   },
 ]

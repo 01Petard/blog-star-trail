@@ -24,9 +24,8 @@ const marks = {
     accent: 'M8 11h2.5v2.5H8ZM13 11h2.5v2.5H13ZM18 11h2.5v2.5H18Z',
   },
   CP: {
-    outline: 'M14 24H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h16a3 3 0 0 1 3 3v6M12 11l-4 4 4 4m5-8 4 4-4 4',
-    detail: 'M4 8.5h22',
-    accent: 'm17 24 2-2 3 3 6-7 2 2-8 9Z',
+    outline: 'm10 9-7 7 7 7m12-14 7 7-7 7',
+    detail: 'M19 5 13 27',
   },
   MU: {
     outline: 'M11 23V8l12-3v10M11 12l12-3M11 23a4 3.5 0 1 1-8 0 4 3.5 0 1 1 8 0Z',
@@ -139,14 +138,12 @@ const marks = {
     accent: 'm16 7 3 3-3 3-3-3Z',
   },
   CODE_BLOG: {
-    outline: 'M16 9C12 6 8 5 4 6v19c4-1 8 0 12 3 4-3 8-4 12-3V6c-4-1-8 0-12 3ZM16 9v19',
-    detail: 'm10 12-3 3 3 3m10-6 3 3-3 3M7 22l6 1m6 0 6-1',
-    accent: 'M21 5h3v7l-1.5-1-1.5 1Z',
+    outline: 'M6 3h13l7 7v19H6ZM19 3v8h7',
+    detail: 'M11 16h10m-10 6h10',
   },
   ARCHIVE_BLOG: {
-    outline: 'M8 4h12M8 4v24h17v-9M5 9h6m-6 6h6m-6 6h6m15-16 3 3-10 10-5 2 2-5Z',
-    detail: 'M12 24h9m0-14 3 3',
-    accent: 'm26 5 3 3-3 3-3-3Z',
+    outline: 'M6 3h13l7 7v19H6ZM19 3v8h7',
+    detail: 'M11 10h2m-2 6h10m-10 6h10',
   },
 }
 
@@ -158,7 +155,7 @@ const mark = computed(() => marks[props.name] || marks.AW)
     <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" focusable="false">
       <path class="card-icon-detail" :d="mark.detail" />
       <path :d="mark.outline" />
-      <path class="card-icon-accent" :d="mark.accent" stroke="none" />
+      <path v-if="mark.accent" class="card-icon-accent" :d="mark.accent" stroke="none" />
     </svg>
   </span>
 </template>
@@ -168,8 +165,8 @@ const mark = computed(() => marks[props.name] || marks.AW)
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   border: 1px solid hsl(var(--mark-tone) / 0.36);
   border-radius: 12px;
   background: linear-gradient(145deg, hsl(var(--mark-tone) / 0.3), hsl(var(--mark-tone) / 0.07) 75%), #0b1730;
@@ -197,7 +194,18 @@ const mark = computed(() => marks[props.name] || marks.AW)
 .project-card .card-icon {
   grid-area: icon;
 }
-:is(.project-card, .blog-grid > a):is(:hover, :focus-visible) .card-icon {
+.link-row .card-icon {
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}
+.link-row .card-icon svg {
+  width: 100%;
+  height: 100%;
+}
+.project-card:is(:hover, :focus-visible) .card-icon {
   border-color: hsl(var(--mark-tone) / 0.7);
   background-color: #162744;
 }

@@ -5,7 +5,7 @@
 FROM nginx:alpine
 
 LABEL org.opencontainers.image.title="blog-star-trail" \
-      org.opencontainers.image.version="3.1"
+      org.opencontainers.image.version="3.2"
 
 COPY . /usr/share/nginx/html/
 EXPOSE 80

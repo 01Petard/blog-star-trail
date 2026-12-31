@@ -1,6 +1,6 @@
 <!--
 [INPUT]: 接收曲目、滚动位置与沉浸状态。
-[OUTPUT]: 提供可拖动的播放条和可展开的音频控制面板。
+[OUTPUT]: 播放条默认收起并固定在视口，取消固定后可自动隐藏。
 [POS]: App.vue 挂载此组件。组件维护音频与面板状态。
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 -->
@@ -12,7 +12,6 @@ const props = defineProps({
   title: { type: String, default: '背景音乐' },
   tracks: { type: Array, default: () => [] },
   docked: { type: Boolean, default: false },
-  raised: { type: Boolean, default: false },
   suppressed: { type: Boolean, default: false },
 })
 const expanded = ref(false)
@@ -20,7 +19,7 @@ const needsPlay = ref(false)
 watch(expanded, handleResize, { flush: 'post' })
 const visible = ref(true)
 const playerRef = ref(null)
-const pinned = ref(false)
+const pinned = ref(true)
 const dragging = ref(false)
 const position = ref(null)
 const audioRef = ref(null)
@@ -44,7 +43,7 @@ const playbackMode = computed(() => playbackModes[modeIndex.value])
 const nextMode = computed(() => playbackModes[(modeIndex.value + 1) % playbackModes.length])
 const progress = computed(() => duration.value ? currentTime.value / duration.value * 100 : 0)
 const canSeek = computed(() => duration.value > 0)
-const timeLabel = computed(() => `${formatTime(currentTime.value)} / ${formatTime(duration.value)}`)
+
 const playerPosition = computed(() => position.value
   ? { left: `${position.value.x}px`, top: `${position.value.y}px`, right: 'auto', bottom: 'auto' }
   : {})
@@ -62,19 +61,21 @@ function holdPlayer() {
 }
 
 function releasePlayer() {
-  if (!props.suppressed && visible.value && !pinned.value && !dragging.value && !hidePlayerTimer) {
+  if (props.docked && !props.suppressed && visible.value && !pinned.value && !dragging.value && !hidePlayerTimer) {
     hidePlayerTimer = window.setTimeout(() => {
       hidePlayerTimer = 0
       if (!pinned.value && !dragging.value && !playerRef.value?.contains(document.activeElement) && !playerRef.value?.matches(':hover'))
         visible.value = false
-    }, 3000)
+    }, 1600)
   }
 }
 
-watch(() => props.suppressed, (suppressed) => {
+watch(() => [props.suppressed, props.docked], ([suppressed, docked]) => {
   holdPlayer()
-  if (!suppressed)
+  if (!suppressed && docked)
     releasePlayer()
+  else if (!suppressed)
+    visible.value = true
 })
 
 function revealPlayer() {
@@ -358,7 +359,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="playerRef" :inert="!visible || suppressed" :aria-hidden="!visible || suppressed" class="music-block" :class="{ 'is-compact': !expanded, 'is-docked': docked, 'is-near-footer': raised, 'is-dragging': dragging, 'is-hidden': !visible || suppressed }" :style="playerPosition" @pointerenter="holdPlayer" @pointerleave="releasePlayer" @focusin="holdPlayer" @focusout="releasePlayer" @pointerdown="startDrag" @pointermove="moveDrag" @pointerup="endDrag" @pointercancel="endDrag" @lostpointercapture="endDrag">
+  <div ref="playerRef" :inert="!visible || suppressed" :aria-hidden="!visible || suppressed" class="music-block" :class="{ 'is-compact': !expanded, 'is-dragging': dragging, 'is-hidden': !visible || suppressed }" :style="playerPosition" @keydown.esc="expanded = false" @pointerenter="holdPlayer" @pointerleave="releasePlayer" @focusin="holdPlayer" @focusout="releasePlayer" @pointerdown="startDrag" @pointermove="moveDrag" @pointerup="endDrag" @pointercancel="endDrag" @lostpointercapture="endDrag">
     <div class="music-player liquid-glass" role="group" aria-label="背景音乐播放器">
       <img class="album-art" :src="currentTrack.cover || '/v3/img/music_cover.jpg'" alt="" width="32" height="32" draggable="false">
       <div class="track-name">
@@ -379,7 +380,8 @@ onUnmounted(() => {
         </button>
       </div>
       <div v-show="expanded" class="track-progress">
-        <input type="range" min="0" max="100" step="0.1" :value="progress" :disabled="!canSeek" aria-label="播放进度" :aria-valuetext="timeLabel" @input="seek"><span>{{ timeLabel }}</span>
+        <input type="range" min="0" max="100" step="0.1" :value="progress" :disabled="!canSeek" aria-label="播放进度" :style="{ '--fill': `${progress}%` }" :aria-valuetext="`${formatTime(currentTime)} / ${formatTime(duration)}`" @input="seek">
+        <span>{{ formatTime(currentTime) }}</span><span>{{ formatTime(duration) }}</span>
       </div>
       <div v-show="expanded" class="player-options">
         <button type="button" class="playback-mode" :aria-label="`播放模式，当前${playbackMode.label}，切换为${nextMode.label}`" :title="`点击切换为${nextMode.label}`" @click="cyclePlaybackMode">
@@ -392,7 +394,7 @@ onUnmounted(() => {
       <div v-show="expanded" class="volume-control">
         <button :aria-pressed="muted" :aria-label="muted ? '取消静音' : '静音'" @click="toggleMute">
           <i :class="muted ? 'i-lucide-volume-x' : 'i-lucide-volume-2'" aria-hidden="true" />
-        </button><input :value="volume" type="range" min="0" max="1" step="0.01" aria-label="音量" @input="updateVolume">
+        </button><input :value="volume" type="range" min="0" max="1" step="0.01" aria-label="音量" :style="{ '--fill': `${volume * 100}%` }" @input="updateVolume">
       </div>
     </div>
     <p v-if="error" class="music-error" role="status">
@@ -404,202 +406,256 @@ onUnmounted(() => {
 
 <style scoped>
 .music-block {
+  position: fixed;
+  z-index: 40;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  width: min(420px, 42vw);
   transition:
-    opacity 320ms ease-in-out,
+    opacity 260ms,
     visibility 0s;
+}
+.music-block.is-compact {
+  width: min(250px, calc(100vw - 116px));
 }
 .music-block.is-hidden {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transition:
-    opacity 320ms ease-in-out,
-    visibility 0s 320ms;
+    opacity 260ms,
+    visibility 0s 260ms;
 }
-@media (min-width: 601px) {
-  .music-block {
-    left: auto;
-    right: max(5vw, calc((100vw - 1296px) / 2));
-  }
-}
-.music-block {
-  width: min(340px, calc(100vw - 36px));
-}
-.music-block .music-player {
+.music-player {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 10px 14px;
   align-items: center;
-  column-gap: 8px;
-  row-gap: 8px;
-  height: auto;
-  padding: 14px;
+  padding: 18px 22px 12px;
   cursor: grab;
   touch-action: none;
+  border-radius: 24px;
+  background: #0c1b39db;
+  border-color: #b9d7ff52;
+  box-shadow: 0 8px 24px #000e2836;
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: blur(18px) saturate(1.35);
 }
-.music-block.is-dragging .music-player {
+.is-compact .music-player {
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  column-gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #0c1b39a8;
+  border-color: #b9d7ff45;
+  box-shadow: none;
+}
+.is-dragging .music-player {
   cursor: grabbing;
   user-select: none;
-}
-.music-player .pin-button.is-pinned {
-  color: #a7e0ff;
-  background: #7ebee82e;
-  border-radius: 8px;
 }
 .music-player button,
 .music-player input {
   touch-action: manipulation;
 }
-.music-player .album-art {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+.music-player button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 18px;
+  transition: background-color 160ms;
 }
-.music-player .track-name {
-  width: auto;
+.music-player .play-button,
+.music-player .pin-button {
+  background: #c8ddff21;
+  border: 1px solid #d1e8ff61;
+}
+.music-player button:hover,
+.music-player .is-pinned {
+  background: #badbff3b;
+}
+.album-art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 9px;
+  object-fit: cover;
+}
+.track-name {
   min-width: 0;
 }
-.music-player .track-name strong {
+.track-name strong,
+.track-name span {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.track-name strong {
+  font-size: 17px;
+}
+.track-name span {
+  color: #d2def3;
   font-size: 12px;
 }
-.music-player .track-name span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 9px;
-  margin-top: 1px;
-}
-.music-player .transport {
-  justify-content: flex-end;
-  gap: 4px;
-}
-.music-player .transport button {
-  width: 28px;
-  height: 32px;
+.is-compact .track-name strong {
   font-size: 14px;
 }
-.music-player .transport .play-button {
-  width: 32px;
-  height: 32px;
-  font-size: 16px;
-  background: #7288b645;
-  border-color: #c1d6ff66;
+.is-compact .track-name span {
+  display: none;
 }
-.music-player .track-progress {
-  grid-column: 1 / -1;
-  flex-direction: row;
-  margin: 0;
-  gap: 8px;
-  align-items: center;
-}
-.music-player .track-progress input {
-  flex: 1;
-  width: 0;
-  height: 20px;
-}
-.music-player .track-progress span {
-  font-size: 9px;
-  white-space: nowrap;
-}
-.music-player .player-options {
-  grid-column: 1 / 3;
+.transport,
+.volume-control,
+.player-options {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.music-player .playback-mode,
-.music-player .hide-button {
-  display: inline-flex;
-  align-items: center;
   gap: 6px;
-  min-height: 28px;
-  padding: 0;
-  color: #c3cee5;
-  font-size: 10px;
-  white-space: nowrap;
 }
-.music-player .playback-mode i,
-.music-player .hide-button i {
-  width: 14px;
-  height: 14px;
-}
-.music-player .playback-mode strong {
-  color: #dbe8ff;
-  font-weight: 500;
-}
-.music-player .playback-mode:hover,
-.music-player .hide-button:hover {
-  color: #fff;
-}
-.music-player .hide-button {
-  flex-shrink: 0;
-  gap: 4px;
-}
-.music-player .volume-control {
+.music-block:not(.is-compact) .transport {
   grid-column: 3;
-  justify-content: flex-end;
+  grid-row: 3;
+}
+.pin-button {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+}
+.track-progress {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  color: #d9e7ff;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.music-player input {
+  min-width: 0;
+  margin: 0;
+  height: 22px;
+  cursor: pointer;
+  appearance: none;
+  background: linear-gradient(to right, white var(--fill), #e7f5ff61 var(--fill)) center / 100% 3px no-repeat;
+  accent-color: white;
+}
+.music-player input::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  background: white;
+  border-radius: 50%;
+}
+.music-player input::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  background: white;
+  border: none;
+  border-radius: 50%;
+}
+.track-progress input {
+  width: 100%;
+}
+.volume-control {
+  grid-column: 1 / 3;
+  grid-row: 3;
   gap: 4px;
 }
-.music-player .volume-control button {
-  width: 28px;
-  height: 24px;
-  font-size: 15px;
+.volume-control input {
+  width: 55%;
 }
-.music-player .volume-control input {
-  position: static;
-  width: 40px;
-  height: 20px;
-  padding: 0;
-  opacity: 1;
-  background: transparent;
+.player-options {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  justify-content: space-between;
+  border-top: 1px solid #b9d7ff38;
+  padding-top: 4px;
+}
+.player-options button {
+  width: auto;
+  height: 32px;
+  border-radius: 8px;
+  gap: 6px;
+  padding-inline: 6px;
+  color: #dbe8ff;
+  font-size: 12px;
+}
+.player-options i {
+  font-size: 16px;
 }
 .music-error {
   padding: 6px 8px;
   border-radius: 8px;
-  font-size: 11px;
+  font-size: 12px;
   background: #18243df2;
+  color: #ffdad5;
 }
-@media (max-width: 600px) {
+@media (min-width: 960px) and (min-aspect-ratio: 1/1) {
+  .music-block:not(.is-compact) {
+    width: 348px;
+  }
+  .music-block.is-compact {
+    width: 238px;
+  }
+  .is-compact .music-player {
+    grid-template-columns: 31px minmax(0, 1fr) auto;
+    padding: 5px 8px 5px 10px;
+  }
+  .is-compact .music-player button {
+    width: 32px;
+    height: 32px;
+  }
+  .music-player {
+    padding: 14px 16px 8px;
+    gap: 6px 12px;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    border-radius: 18px;
+  }
+  .pin-button {
+    top: 18px;
+    right: 16px;
+  }
+}
+@media (max-width: 850px) {
+  .music-player {
+    padding: 12px 14px 8px;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    column-gap: 8px;
+  }
   .music-block {
-    width: min(340px, calc(100vw - 36px));
-  }
-  .music-player .track-progress span {
-    display: none;
-  }
-  .music-block .music-player {
-    padding: 12px;
-  }
-  .music-player .player-options {
-    grid-column: 1 / -1;
-    grid-row: 3;
-  }
-  .music-player .playback-mode {
-    gap: 4px;
-  }
-  .music-player .track-progress {
-    grid-column: 1 / 3;
-  }
-  .music-player .volume-control {
-    grid-row: 2;
+    width: min(340px, 46vw);
   }
 }
-.music-block.is-compact {
-  width: min(238px, calc(100vw - 112px));
-}
-.music-block.is-compact .music-player {
-  padding: 8px 10px;
-}
-.music-player .transport .expand-button {
-  width: 32px;
-  font-size: 17px;
-}
-@media (max-width: 600px) {
-  .music-block.is-compact .music-player {
+@media (max-aspect-ratio: 4/5), (max-width: 650px) {
+  .music-block {
+    width: min(340px, 90vw);
+  }
+  .music-block,
+  .music-block.is-compact {
+    right: auto;
+    left: var(--gutter);
+    bottom: max(18px, env(safe-area-inset-bottom));
+  }
+  .music-player button {
+    min-height: 38px;
+  }
+  .is-compact .music-player {
     padding: 6px 8px;
+    column-gap: 6px;
+  }
+}
+@media (max-height: 520px) {
+  .music-block:not(.is-compact) {
+    left: auto;
+    right: 12px;
+    width: min(340px, 52vw);
+    bottom: 10px;
+  }
+  .music-player {
+    gap: 3px 8px;
   }
 }
 </style>

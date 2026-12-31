@@ -1,7 +1,14 @@
+/**
+ * [INPUT]: 读取 config.js 参数，调用 comets.js 绘制双彗星。
+ * [OUTPUT]: createSkyEffects 绘制夜空并控制动画生命周期。
+ * [POS]: StarTrails.vue 提供画布，标题和寄语区域降低星轨亮度。
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 import { siteConfig } from '@v3/config'
+import { createComets } from './comets'
 
 // 独立 Canvas 层：视觉计时只在首屏可见、页签激活且未暂停时推进。
-export function createSkyEffects(canvas, { comet = true, ...options } = {}) {
+export function createSkyEffects(canvas, { comet = true, cometLayer, ...options } = {}) {
   const context = canvas.getContext('2d', { alpha: true })
   if (!context)
     return { setPaused() {}, setImmersive() {}, destroy() {} }
@@ -11,7 +18,7 @@ export function createSkyEffects(canvas, { comet = true, ...options } = {}) {
   const axisAzimuth = config.axisAzimuth * radians
   const axisAltitude = config.axisAltitude * radians
   const axis = [Math.sin(axisAzimuth) * Math.cos(axisAltitude), Math.sin(axisAltitude), Math.cos(axisAzimuth) * Math.cos(axisAltitude)]
-  const palette = ['#7fdfff', '#94bfff', '#7fdfff', '#94bfff', '#b5a0f0', '#e2a0cf', '#d7b579', '#83cdba']
+  const palette = ['#7fdfff', '#94bfff', '#7fdfff', '#94bfff', '#b5a0f0', '#669cff', '#4387de', '#59b4fc']
   let width = 1
   let height = 1
   let mobile = false
@@ -34,6 +41,8 @@ export function createSkyEffects(canvas, { comet = true, ...options } = {}) {
   let destroyed = false
   let pageHidden = false
   let seed = config.seed
+  const renderer = comet && cometLayer ? createComets(cometLayer, config, resize) : null
+  let cometX, cometY, cometAngle, cometScale
 
   function random() {
     seed = (seed * 1664525 + 1013904223) >>> 0
@@ -44,7 +53,7 @@ export function createSkyEffects(canvas, { comet = true, ...options } = {}) {
     const rect = canvas.getBoundingClientRect()
     width = Math.max(1, rect.width)
     height = Math.max(1, rect.height)
-    mobile = width < 600
+    mobile = width <= height * 0.8
     const dpr = Math.min(window.devicePixelRatio || 1, mobile ? config.mobileMaxDpr : config.maxDpr)
     canvas.width = Math.round(width * dpr)
     canvas.height = Math.round(height * dpr)
@@ -120,7 +129,12 @@ export function createSkyEffects(canvas, { comet = true, ...options } = {}) {
         color: palette[Math.floor(random() * palette.length)],
       })
     }
-    stars = Array.from({ length: mobile ? config.mobileStars : config.desktopStars }, () => ({ x: random() * width, y: random() * height * 0.9, r: 0.3 + random() * 0.5, phase: random() * Math.PI * 2, opacity: 0.14 + random() * 0.22 }))
+    stars = Array.from({ length: mobile ? config.mobileStars : config.desktopStars }, () => ({ x: random() * width, y: random() * height * 0.9, r: 0.45 + random() * 0.72, phase: random() * Math.PI * 2, opacity: 0.38 + random() * 0.54 }))
+    cometX = width * (mobile ? config.mobileCometX : config.cometX)
+    cometY = height * (mobile ? config.mobileCometY : config.cometY)
+    cometAngle = mobile ? config.mobileCometTailAngle : config.cometTailAngle
+    cometScale = Math.min(width * (mobile ? config.mobileCometTailLength : config.cometTailLength), height * 1.08) / 650
+    renderer?.resize(cometX, cometY, cometScale, cometAngle, dpr)
     updateProtectedRegions(rect)
     draw(preference.matches ? 0 : elapsed)
   }
@@ -130,7 +144,7 @@ export function createSkyEffects(canvas, { comet = true, ...options } = {}) {
     if (immersive)
       return
     const hero = canvas.closest('.hero')
-    for (const element of hero?.querySelectorAll('.hero-copy h1, .hero-copy p, .hero-actions a, .music-player') || []) {
+    for (const element of hero?.querySelectorAll('.hero-copy h1, .opening-quote') || []) {
       let regions
       if (element.matches('h1, p')) {
         const range = document.createRange()
@@ -179,115 +193,53 @@ export function createSkyEffects(canvas, { comet = true, ...options } = {}) {
   function drawComet(time) {
     if (!comet)
       return
-    const x = width * (mobile ? config.mobileCometX : config.cometX)
-    const y = height * (mobile ? config.mobileCometY : config.cometY)
-    const length = width * (mobile ? config.mobileCometTailLength : config.cometTailLength)
-    const bend = length * config.cometTailCurve
     const shimmer = 0.875 + 0.075 * Math.sin(time * Math.PI * 2 / config.cometShimmerPeriod)
       + 0.05 * Math.sin(time * Math.PI * 2 / config.cometSecondaryPeriod + 1.3)
     const breath = 0.8 + 0.2 * Math.sin(time * Math.PI * 2 / config.cometGlowPeriod + 0.6)
+    if (renderer?.draw(time, shimmer, breath))
+      return
+
+    // WebGL 不可用时，用共用尖端的曲面叠加光晕和亮脊。
     context.save()
+    context.translate(cometX, cometY)
+    context.scale(cometScale, cometScale)
     context.globalCompositeOperation = 'screen'
-    context.translate(x, y)
-    context.rotate(config.cometTailAngle)
-    const scale = length / 650
-    // 每层从同一尖端出发，先舒展再收束。亮度沿尾部衰减，避免等宽光束和硬边。
-    function plume(tailLength, halfWidth, stops, opacity, separation = 0, blur = 0) {
-      const gradient = context.createLinearGradient(0, 0, tailLength, 0)
-      for (const [position, color, alpha] of stops) {
-        const energy = 0.92 + 0.08 * Math.sin(position * Math.PI * 6 - time * 1.4)
-        const hex = Math.round(255 * alpha * energy).toString(16).padStart(2, '0')
-        gradient.addColorStop(position, `${color}${hex}`)
-      }
-      context.globalAlpha = opacity
-      context.filter = blur ? `blur(${blur * scale}px)` : 'none'
+    function streak(length, bend, halfWidth, offset, colors, alpha, blur) {
+      const gradient = context.createLinearGradient(0, 0, length, 0)
+      gradient.addColorStop(0, colors[0])
+      gradient.addColorStop(0.32, colors[1])
+      gradient.addColorStop(1, colors[2])
       context.fillStyle = gradient
+      context.globalAlpha = alpha
+      context.filter = blur ? `blur(${blur * cometScale * canvas.width / width}px)` : 'none'
       context.beginPath()
       for (let side = -1; side <= 1; side += 2) {
-        for (let step = 0; step <= 32; step++) {
-          const position = side === -1 ? step / 32 : 1 - step / 32
-          const spread = Math.sin(Math.PI * position) ** 0.8 * (1 - position) ** 0.45
-          const center = tailLength * config.cometTailCurve * Math.sin(Math.PI * position) + separation * position ** 0.85
-          const px = position * tailLength
-          const py = center + side * halfWidth * spread * scale
-          if (side === -1 && step === 0)
-            context.moveTo(px, py)
-          else
-            context.lineTo(px, py)
+        for (let step = 0; step <= 64; step++) {
+          const t = side < 0 ? step / 64 : 1 - step / 64
+          const x = t * length
+          const y = bend * Math.sin(Math.PI * x / 650) + offset * t
+          context.lineTo(x, y + side * halfWidth * (1 - Math.exp(-t * 10)) * (1 - t))
         }
       }
-      context.closePath()
-      context.fill()
-      context.filter = 'none'
-    }
-    const blue = [[0, '#77e8ff', 0.8], [0.1, '#32cfff', 1], [0.3, '#208cf5', 0.95], [0.58, '#226add', 0.62], [0.82, '#2857c9', 0.3], [1, '#294fbd', 0]]
-    const pink = [[0, '#90dfff', 0], [0.12, '#ab83e6', 0.45], [0.33, '#cf67c4', 0.85], [0.6, '#b65ec3', 0.6], [0.86, '#8958be', 0.15], [1, '#8958be', 0]]
-    plume(length, config.cometHaloWidth / 2, blue, 0.4 * breath, -6 * scale, 9)
-    plume(length, 13, pink, 0.45, config.cometPinkSeparation * scale, 5)
-    plume(length, config.cometTailWidth / 2, blue, 0.78, 0, 2.2)
-    plume(length * 0.97, 3.8, pink, 0.65, config.cometPinkSeparation * scale, 1.2)
-    plume(length * 0.92, 3.5, [[0, '#d4fdff', 0.95], [0.1, '#62e4ff', 1], [0.35, '#28a8ff', 0.8], [0.7, '#4485f2', 0.3], [1, '#4da5ef', 0]], 0.7, -5 * scale, 0.7)
-    // 不同长度与曲率的细丝打散光带边缘，保留参考图中的纤维层次。
-    for (let index = 0; index < 14; index++) {
-      const extent = length * (0.54 + ((index * 37) % 47) / 100)
-      const separation = ((index * 17) % 31 - 18) * scale
-      const gradient = context.createLinearGradient(0, 0, extent, 0)
-      gradient.addColorStop(0, '#8cecff00')
-      gradient.addColorStop(0.12, '#65dfff30')
-      gradient.addColorStop(0.35, '#428efa50')
-      gradient.addColorStop(0.48, '#428efa20')
-      gradient.addColorStop(0.6, '#428efa40')
-      gradient.addColorStop(1, '#386ee500')
-      context.strokeStyle = gradient
-      context.lineWidth = (0.6 + index % 3 * 0.4) * scale
-      context.globalAlpha = 0.65 + 0.1 * Math.sin(time * 0.8 + index * 1.7)
-      context.beginPath()
-      for (let step = 0; step <= 40; step++) {
-        const position = step / 40
-        const px = position * extent
-        const py = bend * Math.sin(Math.PI * px / length) + separation * Math.sin(Math.PI * position / 2)
-          + Math.sin(position * 10 + index) * position * 1.4 * scale
-        if (step === 0)
-          context.moveTo(px, py)
-        else
-          context.lineTo(px, py)
-      }
-      context.stroke()
-    }
-    // 彗核是一段向尾部拉开的白蓝尖芒，光晕沿尾轴延伸，不形成白色圆球。
-    plume(config.cometCoreLength * scale * 1.35, 13, blue, 0.5 * breath, 0, 4)
-    plume(config.cometCoreLength * scale, 6, [[0, '#f4feff', 1], [0.12, '#ffffff', 1], [0.36, '#e2fcff', 1], [0.65, '#91ecff', 0.9], [1, '#62d7ff', 0]], shimmer, 0, 0.7)
-    const particles = mobile ? config.mobileTailParticles : config.desktopTailParticles
-    for (let index = 0; index < particles; index++) {
-      const position = (index / particles + time * config.cometTailFlowSpeed) % 1
-      const edgeFade = Math.min(1, position / 0.08, (1 - position) / 0.2)
-      const offset = Math.sin(index * 2.4 + position * 4) * (5 + position * 24) * scale
-      context.globalAlpha = edgeFade * (1 - position) * (0.2 + index % 5 * 0.065)
-      context.fillStyle = index % 4 === 0 ? '#dba8ef' : '#a5e7ff'
-      context.beginPath()
-      context.ellipse(position * length, bend * Math.sin(Math.PI * position) + offset, (0.9 + index % 4 * 0.5) * scale, 0.75 * scale, 0, 0, Math.PI * 2)
       context.fill()
     }
-    const radius = config.cometGlowRadius * scale * (0.92 + breath * 0.12)
-    const glow = context.createRadialGradient(0, 0, 0, 0, 0, radius)
-    glow.addColorStop(0, '#7cddffc0')
-    glow.addColorStop(0.25, '#4acbff90')
-    glow.addColorStop(0.6, '#3399f52c')
-    glow.addColorStop(1, '#267af000')
     context.save()
-    context.translate(7 * scale, 0)
-    context.scale(1.8, 0.65)
-    context.globalAlpha = breath
-    context.fillStyle = glow
-    context.beginPath()
-    context.arc(0, 0, radius, 0, Math.PI * 2)
-    context.fill()
+    context.translate(104, -32.5)
+    context.rotate(-1.23)
+    const red = ['#ffb099', '#fe417b', '#a679ff00']
+    streak(180, -30, 5, 37, red, breath, 3)
+    streak(180, -30, 1.5, 37, red, shimmer, 0)
+    streak(34, -30, 1.3, 7, ['#fff', '#fff0db', '#ff809000'], 1, 0)
     context.restore()
-    context.globalAlpha = shimmer
-    context.fillStyle = '#f1fcff'
-    context.beginPath()
-    context.arc(0, 0, config.cometCoreRadius * scale, 0, Math.PI * 2)
-    context.fill()
+    context.rotate(cometAngle)
+    const bend = 650 * config.cometTailCurve
+    const blue = ['#9dfaff', '#238fff', '#355eff00']
+    const pink = ['#adefff00', '#f286da', '#ad6ed900']
+    streak(650, bend, config.cometHaloWidth / 2, 0, blue, breath * 0.55, 12)
+    streak(650, bend, config.cometTailWidth / 2, 0, blue, 0.82, 5)
+    streak(650, bend, 9, config.cometPinkSeparation, pink, shimmer, 4)
+    streak(650, bend, 4, 0, blue, 0.9, 1)
+    streak(config.cometCoreLength, bend, 3, 0, ['#fff', '#eaffff', '#92ecff00'], shimmer, 0)
     context.restore()
   }
 
@@ -328,7 +280,7 @@ export function createSkyEffects(canvas, { comet = true, ...options } = {}) {
       gradient.addColorStop(1, trail.color)
       context.strokeStyle = gradient
       context.lineWidth = trail.line
-      context.globalAlpha = trail.opacity * contentOpacity(points[4].x, points[4].y)
+      context.globalAlpha = trail.opacity * (immersive ? 1 : 0.56) * contentOpacity(points[4].x, points[4].y)
       context.beginPath()
       context.moveTo(start.x, start.y)
       for (let part = 1; part <= 8; part++)
@@ -336,6 +288,17 @@ export function createSkyEffects(canvas, { comet = true, ...options } = {}) {
       context.stroke()
     }
     context.globalAlpha = 1
+    if (!mobile && !immersive) {
+      // 保留右上方的弧线，左侧云层上只留微弱的轨迹。
+      const fade = context.createLinearGradient(0, 0, width * 0.44, 0)
+      fade.addColorStop(0, '#000')
+      fade.addColorStop(1, '#0000')
+      context.save()
+      context.globalCompositeOperation = 'destination-out'
+      context.fillStyle = fade
+      context.fillRect(0, 0, width * 0.44, height)
+      context.restore()
+    }
     // 只擦除星空层的透明度，彗星随后绘制，底图保持原样。
     context.save()
     context.globalCompositeOperation = 'destination-out'
@@ -405,6 +368,7 @@ export function createSkyEffects(canvas, { comet = true, ...options } = {}) {
     destroy() {
       destroyed = true
       cancelAnimationFrame(frame)
+      renderer?.destroy()
       resizeObserver.disconnect()
       intersectionObserver.disconnect()
       document.removeEventListener('visibilitychange', sync)

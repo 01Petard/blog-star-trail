@@ -25,13 +25,13 @@
 - **连接过去与现在**：博客、个人介绍与社交链接集中呈现，作为自己的网络名片。
 - **留一会儿看星空**：Canvas 星轨、彗星尾迹与黄昏渐变组成背景，可切换沉浸模式。
 - **给页面一点声音**：迷你播放器支持播放、暂停、进度和音量调节。
-- **回看历史版本**：1.0、2.0 与当前 3.1 三个页面共存，通过左上角常显按钮随时切换。
+- **回看历史版本**：1.0、2.0 与当前 3.2 三个页面共存，通过左上角常显按钮随时切换。
 
 | 体验     | 实现                                                |
 | -------- | --------------------------------------------------- |
 | 星空背景 | 可配置的星轨、彗星、粒子与桌面 / 移动端渲染参数     |
 | 沉浸观看 | 隐藏页面内容，支持浏览器允许时进入全屏              |
-| 内容展示 | 随机首页短句、分类项目卡片、博客和社交入口          |
+| 内容展示 | 首页短句、精选与分类项目卡片、博客和社交入口        |
 | 动效适配 | 响应减少动态效果偏好，针对移动设备调整绘制规模      |
 | 轻量运行 | Vue 3 + Vite + UnoCSS，无业务后端、数据库或登录服务 |
 
@@ -44,7 +44,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-打开终端中显示的 Vite 地址，默认端口为 `5173`。访问 `/` 会自动跳转到最新版本（当前是 `/v3/`）；`/v1/`、`/v2/` 是历史版本，`/v3/` 是当前 3.1。
+打开终端中显示的 Vite 地址，默认端口为 `5173`。访问 `/` 会自动跳转到最新版本（当前是 `/v3/`）；`/v1/`、`/v2/` 是历史版本，`/v3/` 是当前 3.2。
 
 ```sh
 pnpm build    # 一条命令生成三个入口的 dist
@@ -60,7 +60,7 @@ pnpm lint     # 代码检查
 | -------------------- | -------- | -------- | --------------- |
 | 1.0 线性星轨         | `/v1/`   | [v1](v1) | `v1/index.html` |
 | 2.0 彩色星轨         | `/v2/`   | [v2](v2) | `v2/index.html` |
-| 3.1 星轨之下（当前） | `/v3/`   | [v3](v3) | `v3/index.html` |
+| 3.2 星轨之下（当前） | `/v3/`   | [v3](v3) | `v3/index.html` |
 
 三个版本各自运行在独立的 HTML 文档中。同名 DOM id、全局样式和 `window` 事件监听不会跨版本冲突。各版本目录包含自己的 HTML 入口、页面源码、图片和字体许可。三个版本共用 `shared/audio/` 中的背景音乐，并从 `shared/js/` 和 `shared/css/` 加载共享脚本和样式。根目录 `index.html` 只是一个跳转页，指向最新版本。完整的目录结构、文件来源、路径归属与逐文件变更范围见 [docs/VERSIONS.md](docs/VERSIONS.md)。
 
@@ -70,17 +70,17 @@ pnpm lint     # 代码检查
 
 内容与视觉配置分开维护，无需在组件中寻找每一张项目卡片。
 
-| 想修改什么     | 文件                                                                   | 对应内容                                                |
-| -------------- | ---------------------------------------------------------------------- | ------------------------------------------------------- |
-| 首页短句       | [v3/data.js](v3/data.js)                                               | `heroTitles`，支持换行                                  |
-| 项目分类与作品 | [v3/data.js](v3/data.js)                                               | `categories` 内各分类的 `projects` 数组，按数组顺序展示 |
-| 头像           | [v3/config.js](v3/config.js)                                           | `profile.avatar`、`profile.avatars`                     |
-| 背景音乐       | [v3/config.js](v3/config.js)                                           | `music.tracks`                                          |
-| 彗星与星轨     | [v3/config.js](v3/config.js)                                           | `effects.comet`、`effects.sky`                          |
-| 博客与联系方式 | [v3/data.js](v3/data.js)                                               | `blogs`、`socialLinks`                                  |
-| 页面文案       | [v3/App.vue](v3/App.vue)                                               | 页面结构与静态文案                                      |
-| 站点标题、统计 | [v3/index.html](v3/index.html)                                         | HTML 元信息及 51.la 脚本                                |
-| 公共素材       | [v3/img](v3/img)、[shared/audio](shared/audio)、[v3/assets](v3/assets) | 当前版本的图片、字体许可和三个版本共用的背景音乐        |
+| 想修改什么     | 文件                                                                   | 对应内容                                             |
+| -------------- | ---------------------------------------------------------------------- | ---------------------------------------------------- |
+| 首页短句       | [v3/data.js](v3/data.js)                                               | `heroTitle`，支持换行                                |
+| 项目分类与作品 | [v3/data.js](v3/data.js)                                               | `highlights` 设置精选顺序，`categories` 提供完整目录 |
+| 头像           | [v3/config.js](v3/config.js)                                           | `profile.avatar`、`profile.avatars`                  |
+| 背景音乐       | [v3/config.js](v3/config.js)                                           | `music.tracks`                                       |
+| 彗星与星轨     | [v3/config.js](v3/config.js)                                           | `effects.comet`、`effects.sky`                       |
+| 博客与联系方式 | [v3/data.js](v3/data.js)                                               | `blogs`、`socialLinks`                               |
+| 页面文案       | [v3/App.vue](v3/App.vue)                                               | 页面结构与静态文案                                   |
+| 站点标题、统计 | [v3/index.html](v3/index.html)                                         | HTML 元信息及 51.la 脚本                             |
+| 公共素材       | [v3/img](v3/img)、[shared/audio](shared/audio)、[v3/assets](v3/assets) | 当前版本的图片、字体许可和三个版本共用的背景音乐     |
 
 `effects.comet` 当前为 `true`。`effects.sky` 包含视角、轴心、弧段、星轨数量、帧率与彗星尾迹等参数，桌面端与移动端可分别调整。建议先修改内容，再小幅调整视觉参数。
 
@@ -119,7 +119,7 @@ pnpm lint     # 代码检查
 | ----------- | ------------ | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | V1 线性星轨 | `1.0-remake` | [独立版](http://localhost:8081/)   | <img src="https://cdn.jsdelivr.net/gh/01Petard/imageURL@main/img/202611041400541.png" alt="V1 线性星轨" width="280" /> |
 | V2 彩色星轨 | `2.0-remake` | [独立版](http://localhost:8082/)   | <img src="https://cdn.jsdelivr.net/gh/01Petard/imageURL@main/img/202611041400213.png" alt="V2 彩色星轨" width="280" /> |
-| V3 星轨之下 | `3.1`        | [当前主站](http://localhost:8080/) | <img src="https://cdn.jsdelivr.net/gh/01Petard/imageURL@main/img/202612221555997.png" alt="V3 星轨之下" width="280" /> |
+| V3 星轨之下 | `3.2`        | [当前主站](http://localhost:8080/) | <img src="https://cdn.jsdelivr.net/gh/01Petard/imageURL@main/img/202612221555997.png" alt="V3 星轨之下" width="280" /> |
 
 只需浏览三个页面时，启动 V3 即可。根路径自动跳转到 `/v3/`，左上角按钮可切换到 `/v1/` 和 `/v2/`。如需独立部署 V1 或 V2，使用对应的 `remake` 镜像。三个容器内的 Nginx 均监听 80 端口，以下命令使用不同的宿主机端口，可并行运行。
 
@@ -131,7 +131,7 @@ docker run -d --pull=always --name blog-star-trail-1.0-remake -p 8081:80 01petar
 docker run -d --pull=always --name blog-star-trail-2.0-remake -p 8082:80 01petard/blog-star-trail:2.0-remake
 
 # V3
-docker run -d --pull=always --name blog-star-trail -p 8080:80 01petard/blog-star-trail:3.1
+docker run -d --pull=always --name blog-star-trail -p 8080:80 01petard/blog-star-trail:3.2
 ```
 
 ### 构建并发布 V3
@@ -143,8 +143,8 @@ pnpm install --frozen-lockfile
 pnpm build
 docker buildx build --platform linux/amd64,linux/arm64 \
   --build-context nginx:alpine=docker-image://docker.io/library/nginx@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8 \
-  -f Dockerfile -t 01petard/blog-star-trail:3.1 --push dist
-docker buildx imagetools inspect 01petard/blog-star-trail:3.1
+  -f Dockerfile -t 01petard/blog-star-trail:3.2 --push dist
+docker buildx imagetools inspect 01petard/blog-star-trail:3.2
 ```
 
 ## 常见问题

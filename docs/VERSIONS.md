@@ -65,10 +65,9 @@ blog-star-trail/
 │   ├── assets/
 │   │   ├── css/main.css             #   源码样式
 │   │   └── MaShanZheng-OFL.txt      #   字体许可（静态文件）
-│   ├── components/{MiniPlayer,ProjectCard,StarTrails}.vue
-│   └── img/                         #   star.svg、star-decor.svg、dusk.webp、sky.webp、
-│                                    #   sky-reference.webp、music_cover.jpg、quote-*.svg、
-│                                    #   github.svg、bilibili.svg、speckles.svg
+│   ├── components/{MiniPlayer,ProjectCard,CardIcon,StarTrails}.vue
+│   └── img/                         #   lake.webp、lake-mobile.webp、dusk.webp、dusk-poster.webp、dusk-mask.svg、
+│                                    #   star.svg、music_cover.jpg、quote-hero.svg、github.svg、bilibili.svg
 │
 ├── shared/                          # ★ 唯一跨版本共享层（不依赖任何 vX）
 │   ├── audio/mengdenglong.mp3        #   三个版本共用的背景音乐
@@ -143,22 +142,22 @@ blog-star-trail/
 
 ### 5.3 3.0（来源 `main`）
 
-| 原路径                           | 新路径                          | 变更内容                                                                                                                |
-| -------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `src/` 整个目录                  | `v3/`                           | `git mv` 整体迁移，保留目录层级与文件关联                                                                               |
-| `src/main.js`                    | `v3/main.js`                    | `@/` → `@v3/`；`virtual:uno.css` → `@shared/js/uno.js`；新增 `import '@shared/js/switcher.js'`                          |
-| `src/App.vue`                    | `v3/App.vue`                    | 5 处 `@/` → `@v3/`；插图 → `/v3/img/quote-hero.svg`、`/v3/img/quote-footer.svg`；BGM → `/shared/audio/mengdenglong.mp3` |
-| `src/config.js`                  | `v3/config.js`                  | 封面 → `/v3/img/music_cover.jpg`；BGM → `/shared/audio/mengdenglong.mp3`                                                |
-| `src/data.js`                    | `v3/data.js`                    | 图标 → `/v3/img/github.svg`、`/v3/img/bilibili.svg`                                                                     |
-| `src/effects/sky.js`             | `v3/effects/sky.js`             | `@/config` → `@v3/config`                                                                                               |
-| `src/components/StarTrails.vue`  | `v3/components/StarTrails.vue`  | `@/effects/sky` → `@v3/effects/sky`                                                                                     |
-| `src/components/MiniPlayer.vue`  | `v3/components/MiniPlayer.vue`  | 封面 → `/v3/img/music_cover.jpg`                                                                                        |
-| `src/components/ProjectCard.vue` | `v3/components/ProjectCard.vue` | 无                                                                                                                      |
-| `src/assets/css/main.css`        | `v3/assets/css/main.css`        | 背景图 → `/v3/img/dusk.webp`、`/v3/img/sky-reference.webp`、`/v3/img/speckles.svg`                                      |
-| 原 `public/scenery/`             | `v3/img/`                       | 11 个文件平铺进 `img/`；原 `star.svg`（32×32 装饰星星）与 favicon 同名，改名 `star-decor.svg`                           |
-| `public/star.svg`                | `v3/img/star.svg`               | 迁入版本图片目录                                                                                                        |
-| 根 `index.html`                  | `v3/index.html`                 | 3.0 入口移入版本目录；脚本 → `/v3/main.js`；favicon → `/v3/img/star.svg`（带 `vite-ignore`）                            |
-| 新增                             | 根 `index.html`                 | 纯跳转页，`__LATEST_VERSION__` 由构建注入                                                                               |
+| 原路径                           | 新路径                          | 变更内容                                                                                       |
+| -------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `src/` 整个目录                  | `v3/`                           | `git mv` 整体迁移，保留目录层级与文件关联                                                      |
+| `src/main.js`                    | `v3/main.js`                    | `@/` → `@v3/`；`virtual:uno.css` → `@shared/js/uno.js`；新增 `import '@shared/js/switcher.js'` |
+| `src/App.vue`                    | `v3/App.vue`                    | 5 处 `@/` → `@v3/`；插图 → `/v3/img/quote-hero.svg`；BGM → `/shared/audio/mengdenglong.mp3`    |
+| `src/config.js`                  | `v3/config.js`                  | 封面 → `/v3/img/music_cover.jpg`；BGM → `/shared/audio/mengdenglong.mp3`                       |
+| `src/data.js`                    | `v3/data.js`                    | 图标 → `/v3/img/github.svg`、`/v3/img/bilibili.svg`                                            |
+| `src/effects/sky.js`             | `v3/effects/sky.js`             | `@/config` → `@v3/config`                                                                      |
+| `src/components/StarTrails.vue`  | `v3/components/StarTrails.vue`  | `@/effects/sky` → `@v3/effects/sky`                                                            |
+| `src/components/MiniPlayer.vue`  | `v3/components/MiniPlayer.vue`  | 封面 → `/v3/img/music_cover.jpg`                                                               |
+| `src/components/ProjectCard.vue` | `v3/components/ProjectCard.vue` | 无                                                                                             |
+| `src/assets/css/main.css`        | `v3/assets/css/main.css`        | 背景由 App.vue 选择，样式控制分层、裁切与渐变                                                  |
+| 原 `public/scenery/`             | `v3/img/`                       | 保留仍在引用的素材，夜景与黄昏分别适配横竖屏                                                   |
+| `public/star.svg`                | `v3/img/star.svg`               | 迁入版本图片目录                                                                               |
+| 根 `index.html`                  | `v3/index.html`                 | 3.0 入口移入版本目录；脚本 → `/v3/main.js`；favicon → `/v3/img/star.svg`（带 `vite-ignore`）   |
+| 新增                             | 根 `index.html`                 | 纯跳转页，`__LATEST_VERSION__` 由构建注入                                                      |
 
 ### 5.4 共享层
 
@@ -184,20 +183,20 @@ blog-star-trail/
 
 ## 6. 静态资源归属
 
-| 路径                                                                 | 类型 | 使用方                                |
-| -------------------------------------------------------------------- | ---- | ------------------------------------- |
-| `v1/img/star.svg`                                                    | 图片 | `v1/index.html` favicon               |
-| `v1/img/vite.svg`、`vite_2.svg`                                      | 图片 | 无（模板遗留）                        |
-| `v2/img/star.svg`                                                    | 图片 | `v2/index.html` favicon               |
-| `v2/img/yourname.avif`                                               | 图片 | `v2/App.vue` 页脚黄昏插画             |
-| `v2/img/vite.svg`、`vite_2.svg`                                      | 图片 | 无（模板遗留）                        |
-| `v3/img/star.svg`                                                    | 图片 | `v3/index.html` favicon               |
-| `v3/img/dusk.webp`、`sky.webp`、`sky-reference.webp`、`speckles.svg` | 图片 | `v3/assets/css/main.css` 背景         |
-| `v3/img/music_cover.jpg`                                             | 图片 | `v3/config.js`、`MiniPlayer.vue` 封面 |
-| `v3/img/quote-hero.svg`、`quote-footer.svg`                          | 图片 | `v3/App.vue` 装饰插图                 |
-| `v3/img/github.svg`、`bilibili.svg`                                  | 图片 | `v3/data.js` 社交链接                 |
-| `v3/img/star-decor.svg`                                              | 图片 | 无（存档，原 `scenery/star.svg`）     |
-| `v3/assets/MaShanZheng-OFL.txt`                                      | 文档 | 字体许可，README 引用                 |
+| 路径                                                    | 类型 | 使用方                                |
+| ------------------------------------------------------- | ---- | ------------------------------------- |
+| `v1/img/star.svg`                                       | 图片 | `v1/index.html` favicon               |
+| `v1/img/vite.svg`、`vite_2.svg`                         | 图片 | 无（模板遗留）                        |
+| `v2/img/star.svg`                                       | 图片 | `v2/index.html` favicon               |
+| `v2/img/yourname.avif`                                  | 图片 | `v2/App.vue` 页脚黄昏插画             |
+| `v2/img/vite.svg`、`vite_2.svg`                         | 图片 | 无（模板遗留）                        |
+| `v3/img/star.svg`                                       | 图片 | `v3/index.html` favicon               |
+| `v3/img/lake.webp`、`lake-mobile.webp`                  | 图片 | `v3/App.vue` 湖畔夜景                 |
+| `v3/img/dusk.webp`、`dusk-poster.webp`、`dusk-mask.svg` | 图片 | `v3/App.vue` 黄昏远景与人物原画       |
+| `v3/img/music_cover.jpg`                                | 图片 | `v3/config.js`、`MiniPlayer.vue` 封面 |
+| `v3/img/quote-hero.svg`                                 | 图片 | `v3/App.vue` 装饰插图                 |
+| `v3/img/github.svg`、`bilibili.svg`                     | 图片 | `v3/data.js` 社交链接                 |
+| `v3/assets/MaShanZheng-OFL.txt`                         | 文档 | 字体许可，README 引用                 |
 
 ## 7. 运行与验证
 
@@ -224,7 +223,6 @@ pnpm preview
 
 ### 已知事项
 
-- **CSS 背景图会在产物中存两份**：`dist/assets/<name>-<hash>.webp`（CSS 引用）与 `dist/v3/img/`（复制插件产出）。CSS 的 `url()` 不支持 `@vite-ignore`（lightningcss 报 `BadUrl`），只能交给 Vite 打包。多出约 400 KB，功能无影响。
 - **`pnpm lint` 无法运行**：`@unocss/eslint-plugin` 加载期找不到 `@typescript-eslint/types`。既有依赖链接问题，与本次结构无关。
 - 本机 Node 22 低于 `package.json` 要求的 24，构建仅有 engine 警告。
 - 三个页面共载一份 UnoCSS 原子类 CSS（gzip 约 8.8 KB），是构建期唯一共享样式。

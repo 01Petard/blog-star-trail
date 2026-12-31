@@ -1,6 +1,6 @@
 <!--
  * [INPUT]: 接收彗星、暂停和沉浸状态。
- * [OUTPUT]: 在画布上渲染星轨。
+ * [OUTPUT]: 分别挂载星轨和双彗星画布。
  * [POS]: 连接首页与 sky 特效引擎。
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
 -->
@@ -14,9 +14,10 @@ const props = defineProps({
   immersive: { type: Boolean, default: false },
 })
 const canvas = ref(null)
+const cometLayer = ref(null)
 let effect
 onMounted(() => {
-  effect = createSkyEffects(canvas.value, { comet: props.showComet })
+  effect = createSkyEffects(canvas.value, { comet: props.showComet, cometLayer: cometLayer.value })
   effect.setPaused(props.paused)
   if (props.immersive)
     effect.setImmersive(true)
@@ -28,4 +29,5 @@ onUnmounted(() => effect?.destroy())
 
 <template>
   <canvas ref="canvas" class="sky-effects" aria-hidden="true" />
+  <canvas v-if="showComet" ref="cometLayer" class="sky-effects" aria-hidden="true" />
 </template>
