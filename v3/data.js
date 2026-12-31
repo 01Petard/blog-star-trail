@@ -27,7 +27,7 @@ export const categories = [
       {
         name: 'KnockKnock · 叩叩',
         description: '集即时通讯与社区交流于一体的社交平台',
-        url: 'https://knockknock-app.github.io/kk-homepage',
+        url: 'https://github.com/KnockKnock-App',
         icon: 'KK',
         tags: [
           '社交平台',
@@ -69,9 +69,9 @@ export const categories = [
         ],
       },
       {
-        name: 'RepoTime · 代码时光机',
+        name: 'GitGalaxy · 项目开发宇宙',
         description: '朝花夕拾，回放你的开发旅程',
-        url: 'https://repo.bugstack.top/',
+        url: 'https://git.bugstack.top/',
         icon: 'RT',
         tags: [
           '开发工具',
