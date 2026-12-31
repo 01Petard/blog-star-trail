@@ -102,6 +102,17 @@ export const categories = [
     label: 'AI 应用',
     projects: [
       {
+        name: 'Oriwake · Mac 桌面助手',
+        description: '用一句话安排桌面任务，执行中也能改口',
+        url: 'https://github.com/01Petard/Oriwake/',
+        icon: 'OW',
+        tags: [
+          'AI 助手',
+          '桌面自动化',
+          'macOS',
+        ],
+      },
+      {
         name: 'Agent 智能体工作台',
         description: '一站式构建、编排与调试你的智能体',
         url: 'https://agent.bugstack.top',

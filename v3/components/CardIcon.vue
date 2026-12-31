@@ -53,6 +53,11 @@ const marks = {
     detail: 'M5 17h5m-7 4h7',
     accent: 'M15 15h2v2h-2Z',
   },
+  OW: {
+    outline: 'M20 6H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2v-6M16 22v5m-6 0h12',
+    detail: 'M9 13v2m4-5v8m4-6v4m4-3v2',
+    accent: 'M25 2q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6Z',
+  },
   AW: {
     outline: 'm16 7 9 5v10l-9 5-9-5V12ZM7 12l9 5 9-5M16 17v10',
     detail: 'M4 9V4h5m14 0h5v5M4 23v5h5m14 0h5v-5',
